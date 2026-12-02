@@ -82,3 +82,27 @@ audio {
     width: 90%;
     max-width: 300px;
 }
+
+/* ===== v1.5 ===== */
+.center {
+    text-align: center;
+}
+
+#results li[hidden] {
+    display: none;
+}
+
+#results li.playing a {
+    color: #6fb3ff;
+    font-weight: bold;
+}
+
+#status {
+    font-size: 13px;
+    opacity: 0.8;
+    min-height: 1em;
+}
+
+#repeatButton[aria-pressed="true"] {
+    background-color: #2f6fb0;
+}
