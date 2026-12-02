@@ -5,49 +5,51 @@ import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
+const loginArea  = document.getElementById("login-area");
+const playerArea = document.getElementById("player-area");
+const emailInput = document.getElementById("email");
+const senhaInput = document.getElementById("senha");
+
 /*
- * Função chamada pelo botão Entrar
+ * Botão Entrar (e tecla Enter nos campos)
  */
 window.login = async function () {
 
-    const email = document.getElementById("email").value;
-    const senha = document.getElementById("senha").value;
+    const email = emailInput.value.trim();
+    const senha = senhaInput.value;
+
+    if (!email || !senha) {
+        alert("Preencha e-mail e senha");
+        return;
+    }
 
     try {
-
-        await signInWithEmailAndPassword(
-            auth,
-            email,
-            senha
-        );
-
+        await signInWithEmailAndPassword(auth, email, senha);
     } catch (erro) {
-
         console.error("Erro de login:", erro);
         alert("Email ou senha inválidos");
-
     }
 
 };
 
+[emailInput, senhaInput].forEach((input) => {
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") window.login();
+    });
+});
+
 /*
- * Controle de acesso
+ * Controle de acesso: só mostra e toca o player depois do login
  */
 onAuthStateChanged(auth, (user) => {
 
-    const loginArea = document.getElementById("login-area");
-    const playerArea = document.getElementById("player-area");
+    loginArea.style.display  = user ? "none"  : "block";
+    playerArea.style.display = user ? "block" : "none";
 
     if (user) {
-
-        loginArea.style.display = "none";
-        playerArea.style.display = "block";
-
+        window.OrbitPlayer?.start();
     } else {
-
-        loginArea.style.display = "block";
-        playerArea.style.display = "none";
-
+        document.getElementById("audioPlayer")?.pause();
     }
 
 });

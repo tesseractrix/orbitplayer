@@ -10,5 +10,7 @@ const firebaseConfig = {
   appId: "1:1096650827222:web:5f812ce1961973d5c47077"
 };
 
-const app = initializeApp(firebaseConfig);
+// `app` exportado para quem precisar de outros serviços (ex.: Firestore em playlist.js)
+// sem forçar o download do Firestore nas páginas que só usam login.
+export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);

@@ -1,12 +1,16 @@
-import { auth, db } from "./firebase-config.js";
+import { app, auth } from "./firebase-config.js";
 
 import {
+    getFirestore,
     collection,
     addDoc,
     getDocs,
     deleteDoc,
     doc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+// firebase-config.js nunca exportou `db` — o import antigo quebrava o módulo inteiro
+const db = getFirestore(app);
 
 import {
     onAuthStateChanged
@@ -105,19 +109,16 @@ window.loadPlaylists = async function () {
             const li =
                 document.createElement("li");
 
-            li.innerHTML = `
-                <span>${playlist.name}</span>
+            // textContent em vez de innerHTML: um nome como <img onerror=...> não vira código
+            const name = document.createElement("span");
+            name.textContent = playlist.name;
 
-                <button
-                    onclick="deletePlaylist('${playlistDoc.id}')"
-                    style="
-                        margin-left:10px;
-                        padding:4px 8px;
-                    "
-                >
-                    🗑
-                </button>
-            `;
+            const del = document.createElement("button");
+            del.textContent = "🗑";
+            del.style.cssText = "margin-left:10px; padding:4px 8px;";
+            del.addEventListener("click", () => deletePlaylist(playlistDoc.id));
+
+            li.append(name, del);
 
             playlistList.appendChild(li);
 
