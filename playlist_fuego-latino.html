@@ -2,153 +2,43 @@
 <html lang="en">
 
 <head>
-    <title> Orbit Player </title>
-    <link rel="icon" href="img/orbit_ico_blue.png">
-    <link rel="stylesheet" href="css/styles.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Player | Fuego Latino</title>
+    <link rel="icon" href="img/orbit_ico_blue.png">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<!-- As faixas desta página vêm de playlists.json + music_map.txt. Não liste músicas aqui. -->
+<body data-playlist="fuego-latino">
 
     <header>
-        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player"></a></p>
-
+        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player" alt="Orbit Player"></a></p>
         <p>
-            <a href="explore.html"> Explore </a> •
-            <a href="news.html"> Updates </a>
-		</p>
-
+            <a href="explore.html">Explore</a> •
+            <a href="news.html">Updates</a>
+        </p>
     </header>
 
     <main>
-        <article>
-
-            <p align="center">
-                <input type="text" id="search" onkeyup="search()" placeholder="Search music in Fuego Latino..." width="300" height="40">
-            </p>
-
-            <ul align="center" id="results"></ul>
-
-            <article>
-
-            </article>
-
-            <aside>
-            </aside>
+        <p class="center">
+            <input type="text" id="search" placeholder="Search music in Fuego Latino..." autocomplete="off">
+        </p>
+        <p id="status" class="center" role="status"></p>
+        <ul id="results"></ul>
     </main>
 
     <footer>
-	
-<div class="control-box">
-    <button id="repeatButton">Repeat Off</button>
-    <button id="prevButton" onclick="prevSong()">Prev</button>
-    <button id="skipButton" onclick="skipSong()">Skip</button>
-</div>
-	
-	<p align="center" id="tituloMusica"></p>
-	
-			<p align="center">
-                <audio id="audioPlayer" controls onended="playRandom()">
-                    <source id="audioSource" src="" type="audio/mp3">
-                    Seu navegador não suporta a tag de áudio.
-                </audio>
-            </p>
-
+        <div class="control-box">
+            <button id="repeatButton" aria-pressed="false">Repeat Off</button>
+            <button onclick="prevSong()">Prev</button>
+            <button onclick="skipSong()">Skip</button>
+        </div>
+        <p id="tituloMusica"></p>
+        <audio id="audioPlayer" controls preload="auto" playsinline webkit-playsinline></audio>
     </footer>
 
-            <script>
-                var data = [
-			{title: "Trio America - Cuando Voy por la Calle", url: "music/latin/Trio America - Cuando Voy por la Calle.mp3"},
-			{title: "Ella Baila Sola - Eslabon Armado", url: "music/latin/Ella Baila Sola - Eslabon Armado.mp3"},
-			{title: "Rodrigo Amarante - Tuyo", url: "music/latin/Rodrigo Amarante - Tuyo.mp3"},
-			{title: "J Balvin - Rojo", url: "music/latin/J Balvin - Rojo.mp3"},
-			{title: "Chris Andrew, Ozuna - Hey Shorty", url: "music/latin/Chris Andrew, Ozuna - Hey Shorty.mp3"},
-			{title: "Maluma - Felices los 4", url: "music/latin/Maluma - Felices los 4.mp3"},
-			{title: "Wisin - Fiel", url: "music/latin/Wisin - Fiel.mp3"},
-			{title: "Bad Bunny - Te mudaste", url: "music/latin/Bad Bunny - Te mudaste.mp3"},
-			{title: "Bad Bunny - Yonaguni", url: "music/latin/Bad Bunny - Yonaguni.mp3"},
-			{title: "Wisin - Escapate conmigo", url: "music/latin/Wisin - Escapate conmigo.mp3"},
-			{title: "J Balvin - Tu veneno", url: "music/latin/J Balvin - Tu veneno.mp3"},
-			{title: "Maluma - Borro Cassete", url: "music/latin/Maluma - Borro Cassete.mp3"},
-			{title: "Zion y Lennox - Dame tu amor", url: "music/latin/Zion y Lennox - Dame tu amor.mp3"},
-			{title: "Zion y Lennox - Embriagame (feat. Don Omar)", url: "music/latin/Zion y Lennox - Embriagame (feat. Don Omar).mp3"},
-			{title: "Bad Bunny - Monaco", url: "music/latin/Bad Bunny - Monaco.mp3"},
-			{title: "Cosculluela - Te busco (feat. Nicky Jam)", url: "music/latin/Cosculluela - Te busco (feat. Nicky Jam).mp3"},
-			{title: "CNCO - Reggaeton Lento", url: "music/latin/CNCO - Reggaeton Lento.mp3"},
-			{title: "J Balvin - Ay vamos", url: "music/latin/J Balvin - Ay vamos.mp3"},
-			{title: "J Balvin - Yo te lo dije", url: "music/latin/J Balvin - Yo te lo dije.mp3"},
-			{title: "Don Omar - Te quiero pa mi", url: "music/latin/Don Omar - Te quiero pa mi.mp3"},
-			{title: "Zion y Lennox - Mi tesoro", url: "music/latin/Zion y Lennox - Mi tesoro.mp3"},
-			{title: "Zion y Lennox - Pierdo la cabeza", url: "music/latin/Zion y Lennox - Pierdo la cabeza.mp3"},
-			{title: "Juanka - Tus Besos (Remix)", url: "music/latin/juanka - tus besos (remix).mp3"},
-			{title: "J Balvin, Zion y Lennox - No es Justo", url: "music/latin/j balvin, zion y lennox - no es justo.mp3"},
-			{title: "Zion y Lennox - Que Bien Se Siente", url: "music/latin/zion y lennox - que bien se siente.mp3"},
-			{title: "Zion y Lennox - Otra Vez (ft. J Balvin)", url: "music/latin/zion y lennox - otra vez (ft. j balvin).mp3"},
-			{title: "Ricky Martin - Vente Pa' Ca (ft. Maluma)", url: "music/latin/ricky martin - vente pa ca (ft. maluma).mp3"},
-			{title: "Maluma - No Se Me Quita (ft. Ricky Martin)", url: "music/latin/maluma - no se me quita (ft. ricky martin).mp3"},
-			{title: "Don Omar - Te Quiero Pa Mi (ft. Zion y Lennox)", url: "music/latin/don omar - te quiero pa mi (ft. zion y lennox).mp3"},
-			{title: "Cierra Los Ojos (ft. Daddy Yankee)", url: "music/latin/cierra los ojos (ft. daddy yankee).mp3"},
-			{title: "Bad Bunny - Perfumito Nuevo", url: "music/latin/bad bunny - perfumito nuevo.mp3"},
-			{title: "Bad Gyal - Angelito", url: "music/latin/bad gyal - angelito.mp3"},
-			{title: "Beele - Mi Refe", url: "music/latin/beele - mi refe.mp3"},
-			{title: "Reykon - Imaginándote", url: "music/latin/reykon - imaginandote.mp3"},
-			{title: "Zion y Lennox - Guayo", url: "music/latin/zion y lennox - guayo.mp3"},
-			{title: "Tommy Boysen - Hookah y Sheridan", url: "music/latin/tommy boysen - hookah y sheridans.mp3"},
-			{title: "Lucas Sugo - 5 Minutos", url: "music/latin/lucas sugo - 5 minutos.mp3"},
-			{title: "Plan B - Donde Los Consigo", url: "music/latin/plan b - donde los consigo.mp3"},
-			{title: "Bizarrap, Quevedo - Quevedo Bzrp Music Sessions Vol 52", url: "music/latin/bizarrap, quevedo - quevedo bzrp music sessions vol 52.mp3"},
-			{title: "Anuel AA - China", url: "music/latin/anuel aa - china.mp3"},
-			{title: "Mora, Feid - La Inocente", url: "music/latin/mora, feid - la inocente.mp3"},
-			{title: "Rauw Alejandro - Fantasias", url: "music/latin/rauw alejandro - fantasias.mp3"},
-			{title: "Danny Ocean - Me Rehuso", url: "music/latin/danny ocean - me rehuso.mp3"},
-			{title: "Karol G - Una Noche en Medellín", url: "music/latin/karol g - una noche en medellin.mp3"},
-			{title: "Farruko - Pepas", url: "music/latin/farruko - pepas.mp3"},
-			{title: "Beéle - La Plena", url: "music/latin/beele - la plena.mp3"},
-			{title: "Manuel Turizo - El Merengue", url: "music/latin/manuel turizo - el merengue.mp3"},
-			{title: "Bad Bunny - Nuevayol", url: "music/latin/bad bunny - nuevayol.mp3"},
-			{title: "Bad Bunny - Voy a Llevarte Pa PR", url: "music/latin/bad bunny - voy a llevarte pa pr.mp3"},
-			{title: "El Alfa - 4K", url: "music/latin/el alfa - 4K.mp3"},
-			{title: "Yan Block - Korazón de Piedra", url: "music/latin/yan block - korazon de piedra.mp3"},
-			{title: "Feid, ATL Jacob - Luna", url: "music/latin/feid, ATL jacob - luna.mp3"},
-			{title: "Ryan Castro, Peso Pluma, SOG - Un Trío", url: "music/latin/ryan castro, peso pluma, SOG - un trio.mp3"},
-			{title: "Ozuna, Manuel Turizo - Vaina Loca", url: "music/latin/ozuna, manuel turizo - vaina loca.mp3"},
-			{title: "Enrique Iglesias - Bailando", url: "music/latin/enrique iglesias - bailando.mp3"},
-			{title: "Revol, Darell - Donde Estás", url: "music/latin/revol, darell - donde estas.mp3"},
-			{title: "Alex Rose, Rauw Alejandro - Me Fije", url: "music/latin/alex rose, rauw alejandro - me fije.mp3"},
-			{title: "Justin Quiles - Diamante", url: "music/latin/justin quiles - diamante.mp3"},
-			{title: "maluma - aloha (remix)", url: "music/latin/maluma - aloha (remix).mp3"},
-			{title: "quevedo - vista al mar", url: "music/latin/quevedo - vista al mar.mp3"},
-			{title: "bad bunny x jory boy - no te hagas", url: "music/latin/bad bunny x jory boy - no te hagas.mp3"},
-			{title: "lunay x daddy yankee X bad bunny - soltera", url: "music/latin/lunay x daddy yankee X bad bunny - soltera.mp3"},
-			{title: "bad bunny - neverita", url: "music/latin/bad bunny - neverita.mp3"},
-			{title: "bad bunny - dos mil 16", url: "music/latin/bad bunny - dos mil 16.mp3"},
-			{title: "bad bunny - un ratito", url: "music/latin/bad bunny - un ratito.mp3"},
-			{title: "bad bunny - party", url: "music/latin/bad bunny - party.mp3"},
-			{title: "bad bunny - ojitos lindo ft. bomba estereo", url: "music/latin/bad bunny - ojitos lindo ft. bomba estereo.mp3"},
-			{title: "bad bunny - tarot", url: "music/latin/bad bunny - tarot.mp3"},
-		    {title: "lyanno, rauw alejandro - la nena", url: "music/latin/lyanno, rauw alejandro - la nena.mp3"},
-			{title: "tainy, mora, zion - buenos aires", url: "music/latin/tainy, mora, zion - buenos aires.mp3"},
-			{title: "anuel aa , bad bunny - hasta que dios diga", url: "music/latin/anuel aa, bad bunny - hasta que dios diga.mp3"},
-			{title: "jhay cortez, anuel aa - ley seca", url: "music/latin/jhay cortez, anuel aa - ley seca.mp3"},
-			{title: "xantos - bailame despacio", url: "music/latin/xantos - bailame despacio.mp3"},
-			{title: "manuel turizo - la bachata", url: "music/latin/manuel turizo - la bachata.mp3"},
-			{title: "arcangel - original", url: "music/latin/arcangel - original.mp3"},
-			{title: "bad bunny - la romana", url: "music/latin/bad bunny - la romana.mp3"},
-			{title: "feid - trankaito", url: "music/latin/feid - trankaito.mp3"},
-			{title: "los del fuego - labios compartidos", url: "music/latin/los del fuego - labios compartidos.mp3"},
-			{title: "blessd, anuel aa, kris r, luar la l - yogurcito remix", url: "music/latin/blessd, anuel aa, kris r, luar la l - yogurcito remix.mp3"},
-			{title: "tainy, bad bunny, julieta venegas - lo siento bb", url: "music/latin/tainy, bad bunny, julieta venegas - lo siento bb.mp3"}
-                    		];
-
-            </script>
-	    <script src="js/script.js"></script>
+    <script src="js/script.js"></script>
 
 </body>
 </html>
-
-
-
-
-
-

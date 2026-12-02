@@ -9,13 +9,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 
-<body>
+<body data-source="music" data-mode="search" data-autostart="false">
 
     <!-- LOGIN -->
     <div id="login-area">
 
         <p align="center">
-            <img src="img/orbit_white.png" width="140" height="50">
+            <img src="img/orbit_white.png" width="140" height="50" alt="Orbit Player">
+        </p>
 
         <p align="center">
             <input
@@ -59,9 +60,11 @@
                 <input
                     type="text"
                     id="search"
-                    onkeyup="search()"
-                    placeholder="Search music...">
+                    placeholder="Search music..."
+                    autocomplete="off">
             </p>
+
+            <p id="status" align="center" role="status"></p>
 
             <ul id="results"></ul>
 
@@ -70,7 +73,7 @@
         <footer>
 
             <div class="control-box">
-                <button id="repeatButton">Repeat Off</button>
+                <button id="repeatButton" aria-pressed="false">Repeat Off</button>
                 <button onclick="prevSong()">Prev</button>
                 <button onclick="skipSong()">Skip</button>
             </div>
@@ -89,25 +92,7 @@
 
     </div>
 
-    <script>
-        var data = [];
-
-        fetch('music_map.txt')
-            .then(response => response.json())
-            .then(json => {
-
-                data = json;
-
-                console.log("Músicas carregadas:", data);
-
-                renderList();
-                playRandom();
-
-            })
-            .catch(error => console.error("Erro:", error));
-    </script>
-
-    <!-- SCRIPT DO PLAYER -->
+    <!-- PLAYER: biblioteca inteira do music_map. Só começa a tocar depois do login (login.js chama OrbitPlayer.start()) -->
     <script src="js/script.js"></script>
 
     <!-- LOGIN FIREBASE -->

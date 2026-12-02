@@ -2,236 +2,43 @@
 <html lang="en">
 
 <head>
-    <title> Orbit Player </title>
-    <link rel="icon" href="img/orbit_ico_blue.png">
-    <link rel="stylesheet" href="css/styles.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Player | Call The Boss</title>
+    <link rel="icon" href="img/orbit_ico_blue.png">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<!-- As faixas desta página vêm de playlists.json + music_map.txt. Não liste músicas aqui. -->
+<body data-playlist="call-the-boss">
 
     <header>
-        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player"></a></p>
-
+        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player" alt="Orbit Player"></a></p>
         <p>
-            <a href="explore.html"> Explore </a> •
-            <a href="news.html"> Updates </a>
-		</p>
-
+            <a href="explore.html">Explore</a> •
+            <a href="news.html">Updates</a>
+        </p>
     </header>
 
     <main>
-        <article>
-
-            <p align="center">
-                <input type="text" id="search" onkeyup="search()" placeholder="Search music..." width="300" height="40">
-            </p>
-
-            <ul align="center" id="results"></ul>
-
-            <article>
-
-            </article>
-
-            <aside>
-            </aside>
+        <p class="center">
+            <input type="text" id="search" placeholder="Search music in Call The Boss..." autocomplete="off">
+        </p>
+        <p id="status" class="center" role="status"></p>
+        <ul id="results"></ul>
     </main>
 
     <footer>
-
-<div class="control-box">
-    <button id="repeatButton">Repeat Off</button>
-    <button id="prevButton" onclick="prevSong()">Prev</button>
-    <button id="skipButton" onclick="skipSong()">Skip</button>
-</div>
-	
-	<p align="center" id="tituloMusica"></p>
-	
-			<p align="center">
-                <audio id="audioPlayer" controls onended="playRandom()">
-                    <source id="audioSource" src="" type="audio/mp3">
-                    Seu navegador não suporta a tag de áudio.
-                </audio>
-            </p>
-
+        <div class="control-box">
+            <button id="repeatButton" aria-pressed="false">Repeat Off</button>
+            <button onclick="prevSong()">Prev</button>
+            <button onclick="skipSong()">Skip</button>
+        </div>
+        <p id="tituloMusica"></p>
+        <audio id="audioPlayer" controls preload="auto" playsinline webkit-playsinline></audio>
     </footer>
 
-            <script>
-                var data = [
-					  {title: "Xamã - Uma Linda Mulher", url: "music/rap/Xama - Uma linda mulher.mp3"},
-					  {title: "3030 - Lunar", url: "music/rap/3030 - Lunar.mp3"},
-					  {title: "Agnes Nunes - 100 Por Hora", url: "music/rap/Agnes Nunes - 100 por hora.mp3"},
-					  {title: "Luisa Sonza - Iguaria", url: "music/rap/Luisa Sonza - Iguaria.mp3"},
-					  {title: "Filipe Ret - Livre e Triste", url: "music/rap/Filipe Ret - Livre e Triste.mp3"},
-					  {title: "Modestia - Cálices", url: "music/rap/music/rap/modestia - calices.mp3"},
-					  {title: "Jeans - Rudi", url: "music/rap/Jeans - Rudi.mp3"},
-					  {title: "Nikito - Fire In The Palace", url: "music/rap/Nikito - Fire In The Palace.mp3"},
-					  {title: "3030 - Alma De Cigana", url: "music/rap/3030 - Alma De Cigana.mp3"},
-					  {title: "3030 - Brilho Na Alma", url: "music/rap/3030 - Brilho Na Alma.mp3"},
-					  {title: "3030 - Raízes", url: "music/rap/3030 - Raízes.mp3"},
-					  {title: "Bhaskar - Manhã de sol (ft. 3030)", url: "music/electro/Bhaskar - Manhã de sol (ft. 3030).mp3"},
-					  {title: "Major RD - Camisa P", url: "music/rap/Major RD - Camisa P (feat. Xamã, Froid, Cynthia Luz).mp3"},
-					  {title: "DomLaike - Posturadão (ft. Filipe Ret)", url: "music/rap/DomLaike - Posturadão (ft. Filipe Ret).mp3"},
-					  {title: "Filipe Ret - A Meu Favor (ft. Kayuá)", url: "music/rap/Filipe Ret - A Meu Favor (ft. Kayuá).mp3"},
-					  {title: "Filipe Ret - Corte Americano (ft. L7NNON)", url: "music/rap/Filipe Ret - Corte Americano (ft. L7NNON).mp3"},
-					  {title: "Filipe Ret - Dentro de Você (ft. Kevin O Chris)", url: "music/rap/Filipe Ret - Dentro de Você (ft. Kevin O Chris).mp3"},
-					  {title: "Filipe Ret - Deus Perdoa", url: "music/rap/Filipe Ret - Deus Perdoa.mp3"},
-					  {title: "Filipe Ret - Good Vibe (ft. Caio Luccas)", url: "music/rap/Filipe Ret - Good Vibe (ft. Caio Luccas).mp3"},
-					  {title: "Filipe Ret - Konteiner (ft. L7NNON)", url: "music/rap/Filipe Ret - Konteiner (ft. L7NNON).mp3"},
-					  {title: "Filipe Ret - Melhor Agora", url: "music/rap/Filipe Ret - Melhor Agora.mp3"},
-					  {title: "Filipe Ret - Sonho Dos Cria (ft. Poze do Rodo)", url: "music/rap/Filipe Ret - Sonho Dos Cria (ft. Poze do Rodo).mp3"},
-					  {title: "Filipe Ret - Trem Bala", url: "music/rap/Filipe Ret - Trem Bala.mp3"},
-					  {title: "Filipe Ret - Tudo do Melhor", url: "music/rap/Filipe Ret - Tudo do Melhor.mp3"},
-					  {title: "Filipe Ret - Tudo Nosso (ft. Anitta)", url: "music/rap/Filipe Ret - Tudo Nosso (ft. Anitta).mp3"},
-					  {title: "Hideki - All Night", url: "music/rap/Hideki - All Night.mp3"},
-					  {title: "Japa - High", url: "music/rap/Japa - High.mp3"},
-					  {title: "Leviano - Vetin (ft. Borges e TZ da Coronel)", url: "music/rap/Leviano - Vetin (ft. Borges e TZ da Coronel).mp3"},
-					  {title: "MC Maneirinho - Santo Amaro (ft. Filipe Ret)", url: "music/rap/MC Maneirinho - Santo Amaro (ft. Filipe Ret).mp3"},
-					  {title: "Vizão de Cria 2 - Anezzi, Tz da Coronel, Filipe Ret, Caio Luccas, PJ Houdini, MC Maneirinho", url: "music/rap/Vizão de Cria 2 - Anezzi, Tz da Coronel, Filipe Ret, Caio Luccas, PJ Houdini, MC Maneirinho.mp3"},
-					  {title: "Filipe Ret - Acende a Vela", url: "music/rap/Filipe Ret - Acende a Vela.mp3"},
-					  {title: "Filipe Ret - Cobaia de Deus", url: "music/rap/Filipe Ret - Cobaia de Deus.mp3"},
-					  {title: "Filipe Ret - Além do Dinheiro", url: "music/rap/Filipe Ret - Além do Dinheiro.mp3"},
-					  {title: "Filipe Ret - F.F.M", url: "music/rap/Filipe Ret - F.F.M.mp3"},
-					  {title: "Filipe Ret - War", url: "music/rap/Filipe Ret - War.mp3"},
-					  {title: "L7NNON - Freio da Blazer", url: "music/rap/L7NNON - Freio da Blazer.mp3"},
-					  {title: "Xamã - American Pie (ft. Orochi)", url: "music/rap/Xamã - American Pie (ft. Orochi).mp3"},
-					  {title: "Post Malone - Congratulations", url: "music/rap/post malone - congratulations.mp3"},
-					  {title: "Post Malone - Motley Crew", url: "music/rap/Post Malone - Motley Crew.mp3"},
-					  {title: "Post Malone - Rockstar (ft 21 Savage)", url: "music/rap/Post Malone - Rockstar (ft 21 Savage).mp3"},
-					  {title: "Post Malone - White Iverson", url: "music/rap/Post Malone - White Iverson.mp3"},
-					  {title: "Kayblack - Melhor Só (ft. Baco Exu do Blues)", url: "music/rap/Kayblack - Melhor Só (ft. Baco Exu do Blues).mp3"},
-					  {title: "Celin - Valor e não preço", url: "music/rap/Celin - Valor e não preço.mp3"},
-					  {title: "Celin - Bruxo", url: "music/rap/Celin - Bruxo.mp3"},
-					  {title: "Celin - 2077", url: "music/rap/Celin - 2077.mp3"},
-					  {title: "Celin - Não te Prometo (ft. Amme Fran)", url: "music/rap/Celin - Não te prometo (ft. Amme Fran).mp3"},
-					  {title: "Celin - Virar Fumaça", url: "music/rap/Celin - Virar Fumaça.mp3"},
-					  {title: "Modestia - Slow", url: "music/rap/Modestia - Slow.mp3"},
-					  {title: "Xamã - Era Uma Vez", url: "music/rap/Xama - Era uma vez.mp3"},
-					  {title: "Cjota - Esqueceu Seu Brinco", url: "music/rap/Cjota - Esqueceu seu brinco.mp3"},
-					  {title: "Filipe Ret - Tedebeeme", url: "music/rap/Filipe Ret - Tedebeeme.mp3"},
-					  {title: "Orochi - Assault Monopolio", url: "music/rap/Orochi - Assault Monopolio.mp3"},
-					  {title: "Kallebe - No 1", url: "music/rap/Kallebe - No 1.mp3"},
-					  {title: "Orochi - Por Que Não", url: "music/rap/Orochi - Por que nao.mp3"},
-					  {title: "Yung Buda - Sem Sinal", url: "music/rap/Yung Buda - Sem sinal.mp3"},
-					{title: "Yung Buda - Piloto", url: "music/rap/Yung Buda - Piloto.mp3"},
-					{title: "Xamã - Maldita Vontade", url: "music/rap/Xama - Maldita Vontade.mp3"},
-					{title: "Xamã - Cocaína", url: "music/rap/Xama - Cocaina.mp3"},
-					{title: "Choice, Azzy - Buzz Lightyear", url: "music/rap/Choice, Azzy - Buzz Lightyear.mp3"},
-					{title: "Matuê - Anos Luz", url: "music/rap/Matue - Anos Luz.mp3"},
-					{title: "Baco Exu do Blues - Me desculpa Jay Z", url: "music/rap/Baco Exu do Blues - Me desculpa Jay Z.mp3"},
-					{title: "Borges - AK do Flamengo", url: "music/rap/Borges - AK do Flamengo.mp3"},
-					{title: "Kendrick Lamar - Love", url: "music/rap/Love - Kendrick Lamar.mp3"},
-					{title: "Xamã - Um Drink no Inferno", url: "music/rap/Xama - Um drink no inferno.mp3"},
-					{title: "Xamã - Sex Pistols", url: "music/rap/Xama - Sex Pistols.mp3"},
-					{title: "PK - Quando a vontade bater", url: "music/rap/PK - Quando a vontade bater.mp3"},
-					{title: "WC no Beat - Sensacional", url: "music/rap/WC no Beat - Sensacional.mp3"},
-					{title: "Xamã, Matuê - Luxúria", url: "music/rap/Xama, Matue - Luxuria.mp3"},
-					{title: "Haikaiss - A Praga", url: "music/rap/Haikaiss - A praga.mp3"},
-					{title: "Post Malone - Hollywoods bleeding", url: "music/rap/Post Malone - Hollywoods bleeding.mp3"},
-					{title: "Baco Exu do Blues - Me desculpa Jay Z", url: "music/rap/Baco Exu do Blues - Me desculpa Jay Z.mp3"},
-					{title: "Baco Exu do Blues - Te amo disgraca", url: "music/rap/Baco Exu do Blues - Te amo disgraca.mp3"},
-					{title: "Xamã - Malvadao 2", url: "music/rap/Xama - Malvadao 2.mp3"},
-					{title: "Papatinho - A Culpa é do Papato", url: "music/rap/Papatinho - A culpa e do papato.mp3"},
-					{title: "Lil Whind - Medusa", url: "music/rap/Lil Whind - Medusa.mp3"},
-					{title: "Lil Whind - Piauí", url: "music/rap/Lil Whind - Piaui.mp3"},
-					{title: "Lil Whind - Cerrado", url: "music/rap/Lil Whind - Cerrado.mp3"},
-					{title: "Das - Só o Caco", url: "music/rap/Das - So o caco.mp3"},
-					{title: "Yung Buda - Riders X", url: "music/rap/Yung Buda - Riders X.mp3"},
-					{title: "Yung Buda - The End", url: "music/rap/Yung Buda - The End.mp3"},
-					{title: "Yung Buda - Roxo", url: "music/rap/Yung Buda - Roxo.mp3"},
-					{title: "Yung Buda - Safezone", url: "music/rap/Yung Buda - Safezone.mp3"},
-					{title: "Yung Buda - Aquelamusicaali", url: "music/rap/Yung Buda - Aquelamusicaali.mp3"},
-					{title: "Travis Scott - Pick up the phone", url: "music/rap/Travis Scott - Pick up the phone.mp3"},
-					{title: "3030 - Mundo gira", url: "music/rap/3030 - Mundo gira.mp3"},
-					{title: "3030 - Fé", url: "music/rap/3030 - Fé.mp3"},
-					{title: "Xamã - Escorpião", url: "music/rap/Xamã - Escorpião.mp3"},
-					{title: "1kilo - Deixe-me Ir", url: "music/rap/1kilo - Deixe-me Ir.mp3"},
-					{title: "Pelé Milflows - Vem Cá", url: "music/rap/Pele Milflows - Vem Cá.mp3"},
-					{title: "Lil Whind - Vida", url: "music/rap/lil whind - vida.mp3"},
-					{title: "Lil Whind - Despedida", url: "music/rap/lil whind - despedida.mp3"},
-					{title: "MC Ryan SP, Filipe Ret, Chefin e Caio Luccas - Melhor Vibe", url: "music/rap/mc ryan sp, filipe ret, chefin e caio luccas - melhor vibe.mp3"},
-					{title: "Matuê - Crack com Mussilon", url: "music/rap/matue - crack com mussilon.mp3"},
-					{title: "Matuê - 04AM", url: "music/rap/matue - 04am.mp3"},
-					{title: "3030 - Imã", url: "music/rap/3030 - ima.mp3"},
-					{title: "3030 - Fora do Padrão", url: "music/rap/3030 - fora do padrao.mp3"},
-{title: "3030 - Veneno", url: "music/rap/3030 - veneno.mp3"},
-{title: "3030 - Dentro de um Instante", url: "music/rap/3030 - dentro de um instante.mp3"},
-{title: "3030 - Amanhã", url: "music/rap/3030 - amanha.mp3"},
-{title: "3030 - Pra Você Ficar", url: "music/rap/3030 - pra voce ficar.mp3"},
-{title: "3030 - Inaé", url: "music/rap/3030 - inae.mp3"},
-{title: "3030 - Fugir Pra Bahia", url: "music/rap/3030 - fugir pra bahia.mp3"},
-{title: "Orochi - Balão", url: "music/rap/orochi - balao.mp3"},
-{title: "Modestia - Johnnie Walker", url: "music/rap/modestia - johnnie walker.mp3"},
-{title: "Matuê - Vem Chapar", url: "music/rap/matue - vem chapar.mp3"},
-{title: "Liniker - Caju", url: "music/pop/liniker - caju.mp3"},
-{title: "Lah Pat - Rodeo (remix)", url: "music/rap/lah pat - rodeo (remix).mp3"},
-{title: "Céu, Liniker - Via Láctea", url: "music/rnb/ceu, liniker - via lactea.mp3"},
-{title: "Xamã - Seu Rei", url: "music/rap/xama - seu rei.mp3"},
-{title: "Rael - Envolvidão", url: "music/rap/rael - envolvidao.mp3"},
-{title: "Matuê, Dada Yute, Rael - Aquarela Luz", url: "music/reggae/matue, dada yute, rael - aquarela luz.mp3"},
-{title: "Driftboys - Nissan", url: "music/rap/driftboys - nissan.mp3"},
-{title: "Matuê - É Sal", url: "music/rap/matue - e sal.mp3"},
-{title: "Matuê - Gorilla Roxo", url: "music/rap/matue - gorilla roxo.mp3"},
-{title: "Travis Scott - Telekinesis", url: "music/rap/travis scott - telekinesis.mp3"},
-{title: "Filipinho, Lacan, Dxgio - Anos Surf", url: "music/rap/filipinho, lacan, dxgio - anos surf.mp3"},
-{title: "Matuê - De Peça em Peça", url: "music/rap/matue - de peca em peca.mp3"},
-{title: "Matuê - 777-666", url: "music/rap/matue - 777666.mp3"},
-{title: "Matuê - Máquina do Tempo", url: "music/rap/matue - maquina do tempo.mp3"},
-{title: "Xamã - Escorpião", url: "music/rap/xama - escorpiao.mp3"},
-{title: "Xamã - Central do Brasil", url: "music/rap/xama - central do brasil.mp3"},
-{title: "Xamã - Advogado do Diabo (ft. Filipe Ret)", url: "music/rap/xama - advogado do diabo (ft. filipe ret).mp3"},
-{title: "3030 - Meu Jardim", url: "music/rap/3030 - meu jardim.mp3"},
-{title: "Baco Exu do Blues - Samba in Paris (ft. Glória Groove)", url: "music/rap/baco exu do blues - samba in paris (ft. gloria groove).mp3"},
-{title: "Baco Exu do Blues - 20 Ligações", url: "music/rap/baco exu do blues - 20 ligacoes.mp3"},
-{title: "Wiu - Olha oq ce fez comigo", url: "music/rap/wiu - olha oq ce fez comigo.mp3"},
-{title: "Major Lazer - Night Riders", url: "music/rap/major lazer - night riders.mp3"},
-{title: "Orochi - Vida Rasa", url: "music/rap/orochi - vida rasa.mp3"},
-{title: "Class A - Nós Dois", url: "music/rap/class a - nos dois.mp3"},
-{title: "Luisa Sonza, Kayblack - Sagrado Profano", url: "music/rap/luisa sonza, kayblack - sagrado profano.mp3"},
-{title: "Sidoka - Mercedes Preta", url: "music/rap/sidoka - mercedes preta.mp3"},
-{title: "Filipe Ret - Vida Eterna", url: "music/rap/filipe ret - vida eterna.mp3"},
-{title: "BC Raff - Planos Gigantes", url: "music/rap/bc raff - planos gigantes.mp3"},
-{title: "The Box - Medley 8", url: "music/rap/the box - medley 8.mp3"},
-{title: "Post Malone - Takin Shots", url: "music/rap/post malone - takin shots.mp3"},
-{title: "James Blake - Mile High feat. Travis Scott", url: "music/rap/james blake - mile high feat. travis scott.mp3"},
-{title: "Costa Gold - The Cypher Murk", url: "music/rap/costa gold - the cypher murk.mp3"},
-{title: "Costa Gold - Sexta Feira", url: "music/rap/costa gold - sexta feira.mp3"},
-{title: "Costa Gold - Sexy Lady", url: "music/rap/costa gold - sexy lady.mp3"},
-{title: "Poesia Acústica 8 - Amor e Samba", url: "music/rap/poesia acustica 8 - amor e samba.mp3"},
-{title: "Baco Exu do Blues - Cigana", url: "music/rap/baco exu do blues - cigana.mp3"},
-{title: "Costa Gold - Alameda Weed", url: "music/rap/costa gold - alameda weed.mp3"},
-{title: "Wiz Khalifa - Banger", url: "music/rap/wiz khalifa - banger.mp3"},
-{title: "Filipe Ret - Me Deixe Leve", url: "music/rap/filipe ret - me deixe leve.mp3"},
-{title: "differ - morte ou mega sena", url: "music/rap/differ - morte ou mega sena.mp3"},
-{title: "orochi - deixa chapar", url: "music/rap/orochi - deixa chapar.mp3"},
-{title: "jovem dex - al capone", url: "music/rap/jovem dex - al capone.mp3"},
-{title: "jovem dex - nav", url: "music/rap/jovem dex - nav.mp3"},
-{title: "jovem dex - rockstar", url: "music/rap/jovem dex - rockstar.mp3"},
-{title: "jovem dex - etpm", url: "music/rap/jovem dex - etpm.mp3"},
-{title: "lil pump - gucci gang", url: "music/rap/lil pump - gucci gang.mp3"},
-{title: "orochi - na onda", url: "music/rap/orochi - na onda.mp3"},
-{title: "racionais mcs - finado neguin", url: "music/rap/racionais mcs - finado neguin.mp3"},
-{title: "wiu - pouquinho da minha vibe ft. japa", url: "music/rap/wiu - pouquinho da minha vibe ft. japa.mp3"},
-{title: "xama, matue - luxuria", url: "music/rap/xama, matue - luxuria.mp3"},
-{title: "xama - aeromoca", url: "music/rap/xama - aeromoca.mp3"},
-{title: "matue - meu cemiterio", url: "music/rap/matue - meu cemiterio.mp3"},
-{title: "metro boomin - around me", url: "music/rap/metro boomin - around me.mp3"},
-{title: "metro boomin, future - too many nights ft. don toliver", url: "music/rap/metro boomin, future - too many nights ft. don toliver.mp3"},
-{title: "yung buda - monster", url: "music/rap/yung buda - monster.mp3"},
-{title: "janu - degrade", url: "music/rap/janu - degrade.mp3"},
-{title: "filipe ret - fazenda de streams", url: "music/rap/filipe ret - fazenda de streams.mp3"},
-{title: "xama - complexo", url: "music/rap/xama - complexo.mp3"},
-{title: "filipe ret - paradoxo mitico", url: "music/rap/filipe ret - paradoxo mitico.mp3"}
-];
-
-</script>
-<script src="js/script.js"></script>
+    <script src="js/script.js"></script>
 
 </body>
 </html>
-
-
-
-
-

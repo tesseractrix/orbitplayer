@@ -2,82 +2,43 @@
 <html lang="en">
 
 <head>
-    <title> Orbit Player </title>
-    <link rel="icon" href="img/orbit_ico_blue.png">
-    <link rel="stylesheet" href="css/styles.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Player | Meditation</title>
+    <link rel="icon" href="img/orbit_ico_blue.png">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<!-- As faixas desta página vêm de playlists.json + podcast_map.txt. Não liste músicas aqui. -->
+<body data-playlist="meditation">
 
     <header>
-        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player"></a></p>
-
+        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player" alt="Orbit Player"></a></p>
         <p>
-            <a href="explore.html"> Explore </a> •
-            <a href="news.html"> Updates </a>
-		</p>
-
+            <a href="explore.html">Explore</a> •
+            <a href="news.html">Updates</a>
+        </p>
     </header>
 
     <main>
-        <article>
-
-            <p align="center">
-                <input type="text" id="search" onkeyup="search()" placeholder="Search meditation..." width="300" height="40">
-            </p>
-
-            <ul align="center" id="results"></ul>
-
-            <article>
-
-            </article>
-
-            <aside>
-            </aside>
+        <p class="center">
+            <input type="text" id="search" placeholder="Search meditation..." autocomplete="off">
+        </p>
+        <p id="status" class="center" role="status"></p>
+        <ul id="results"></ul>
     </main>
 
     <footer>
-
-<div class="control-box">
-    <button id="repeatButton">Repeat Off</button>
-    <button id="prevButton" onclick="prevSong()">Prev</button>
-    <button id="skipButton" onclick="skipSong()">Skip</button>
-</div>
-	
-	<p align="center" id="tituloMusica"></p>
-	
-			<p align="center">
-                <audio id="audioPlayer" controls onended="playRandom()">
-                    <source id="audioSource" src="" type="audio/mp3">
-                    Seu navegador não suporta a tag de áudio.
-                </audio>
-            </p>
-
+        <div class="control-box">
+            <button id="repeatButton" aria-pressed="false">Repeat Off</button>
+            <button onclick="prevSong()">Prev</button>
+            <button onclick="skipSong()">Skip</button>
+        </div>
+        <p id="tituloMusica"></p>
+        <audio id="audioPlayer" controls preload="auto" playsinline webkit-playsinline></audio>
     </footer>
 
-           <script>
-var data = [];
-
-fetch('podcast_map.txt')
-  .then(response => response.json())
-  .then(json => {
-    data = json;
-    console.log("Podcasts carregados:", data);
-
-    renderList();   // cria lista
-    playRandom();   // inicia player
-  })
-  .catch(error => console.error("Erro ao carregar podcasts:", error));
-</script>
-	    	<script src="js/script.js"></script>
+    <script src="js/script.js"></script>
 
 </body>
 </html>
-
-
-
-
-
-

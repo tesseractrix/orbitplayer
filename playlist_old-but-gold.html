@@ -2,86 +2,43 @@
 <html lang="en">
 
 <head>
-    <title> Orbit Player </title>
-    <link rel="icon" href="img/orbit_ico_blue.png">
-    <link rel="stylesheet" href="css/styles.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Player | Old but gold</title>
+    <link rel="icon" href="img/orbit_ico_blue.png">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<!-- As faixas desta página vêm de playlists.json + music_map.txt. Não liste músicas aqui. -->
+<body data-playlist="old-but-gold">
 
     <header>
-        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player"></a></p>
-
+        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player" alt="Orbit Player"></a></p>
         <p>
-            <a href="explore.html"> Explore </a> •
-            <a href="news.html"> Updates </a>
-		</p>
-
+            <a href="explore.html">Explore</a> •
+            <a href="news.html">Updates</a>
+        </p>
     </header>
 
     <main>
-        <article>
-
-            <p align="center">
-                <input type="text" id="search" onkeyup="search()" placeholder="Search music in Old but gold..." width="300" height="40">
-            </p>
-
-            <ul align="center" id="results"></ul>
-
-            <article>
-
-            </article>
-
-            <aside>
-            </aside>
+        <p class="center">
+            <input type="text" id="search" placeholder="Search music in Old but gold..." autocomplete="off">
+        </p>
+        <p id="status" class="center" role="status"></p>
+        <ul id="results"></ul>
     </main>
 
     <footer>
-	
-<div class="control-box">
-    <button id="repeatButton">Repeat Off</button>
-    <button id="prevButton" onclick="prevSong()">Prev</button>
-    <button id="skipButton" onclick="skipSong()">Skip</button>
-</div>
-	
-	<p align="center" id="tituloMusica"></p>
-	
-			<p align="center">
-                <audio id="audioPlayer" controls onended="playRandom()">
-                    <source id="audioSource" src="" type="audio/mp3">
-                    Seu navegador não suporta a tag de áudio.
-                </audio>
-            </p>
-
+        <div class="control-box">
+            <button id="repeatButton" aria-pressed="false">Repeat Off</button>
+            <button onclick="prevSong()">Prev</button>
+            <button onclick="skipSong()">Skip</button>
+        </div>
+        <p id="tituloMusica"></p>
+        <audio id="audioPlayer" controls preload="auto" playsinline webkit-playsinline></audio>
     </footer>
 
-            <script>
-                var data = [
-{title: "No Mercy - Where Do You Go", url: "music/pop/No Mercy - Where do you go.mp3"},
-{title: "Kansas - Dust In The Wind", url: "music/rock/Kansas - Dust in the wind.mp3"},
-{title: "Sonique - Sky", url: "music/electro/Sonique - Sky.mp3"},
-{title: "Sonique - It feels so good", url: "music/electro/Sonique - It feels so good.mp3"},
-{title: "Depeche Mode - Enjoy the silence", url: "music/electro/Depeche Mode - Enjoy the silence.mp3"},
-{title: "Richard Marx - Right Here Waiting", url: "music/pop/Richard Marx - Right here waiting.mp3"},
-{title: "When In Rome - The Promise", url: "music/electro/When In Rome - The promise.mp3"},
-{title: "Simply Red - Fake", url: "music/pop/Simply Red - Fake.mp3"},
-{title: "Phil Collins - Another Day In Paradise", url: "music/pop/Phil Collins - Another day in paradise.mp3"},
-{title: "The Outfield - Your Love", url: "music/rock/The Outfield - Your Love.mp3"},
-{title: "Doble You - Run To Me", url: "music/electro/Doble You - Run To Me.mp3"},
-{title: "Captain Hollywood Project - Find Another Way", url: "music/electro/captain hollywood project - find another way.mp3"},
-{title: "Michael - Careless Whisper", url: "music/pop/michael - careless whisper.mp3"},
-{title: "Smile - Butterfly", url: "music/electro/smile - butterfly.mp3"},
-{title: "Daftpunk - One More Time", url: "music/electro/daftpunk - one more time.mp3"},
-{title: "Lighthouse Family - High", url: "music/pop/lighthouse family - high.mp3"},
-{title: "Duran Duran - Come Undone", url: "music/pop/duran duran - come undone.mp3"},
-{title: "sting - shape of my heart", url: "music/rock/sting - shape of my heart.mp3"},
-                    ];
-
-            </script>
-	    <script src="js/script.js"></script>
+    <script src="js/script.js"></script>
 
 </body>
-
 </html>

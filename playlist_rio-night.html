@@ -2,106 +2,43 @@
 <html lang="en">
 
 <head>
-    <title> Orbit Player </title>
-    <link rel="icon" href="img/orbit_ico_blue.png">
-    <link rel="stylesheet" href="css/styles.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Player | Rio Night</title>
+    <link rel="icon" href="img/orbit_ico_blue.png">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<!-- As faixas desta página vêm de playlists.json + music_map.txt. Não liste músicas aqui. -->
+<body data-playlist="rio-night">
 
     <header>
-        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player"></a></p>
-
+        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player" alt="Orbit Player"></a></p>
         <p>
-            <a href="explore.html"> Explore </a> •
-            <a href="news.html"> Updates </a>
-		</p>
-
+            <a href="explore.html">Explore</a> •
+            <a href="news.html">Updates</a>
+        </p>
     </header>
 
     <main>
-        <article>
-
-            <p align="center">
-                <input type="text" id="search" onkeyup="search()" placeholder="Search music in Rio Night..." width="300" height="40">
-            </p>
-
-            <ul align="center" id="results"></ul>
-
-            <article>
-
-            </article>
-
-            <aside>
-            </aside>
+        <p class="center">
+            <input type="text" id="search" placeholder="Search music in Rio Night..." autocomplete="off">
+        </p>
+        <p id="status" class="center" role="status"></p>
+        <ul id="results"></ul>
     </main>
 
     <footer>
-	
-<div class="control-box">
-    <button id="repeatButton">Repeat Off</button>
-    <button id="prevButton" onclick="prevSong()">Prev</button>
-    <button id="skipButton" onclick="skipSong()">Skip</button>
-</div>
-	
-	<p align="center" id="tituloMusica"></p>
-	
-			<p align="center">
-                <audio id="audioPlayer" controls onended="playRandom()">
-                    <source id="audioSource" src="" type="audio/mp3">
-                    Seu navegador não suporta a tag de áudio.
-                </audio>
-            </p>
-
+        <div class="control-box">
+            <button id="repeatButton" aria-pressed="false">Repeat Off</button>
+            <button onclick="prevSong()">Prev</button>
+            <button onclick="skipSong()">Skip</button>
+        </div>
+        <p id="tituloMusica"></p>
+        <audio id="audioPlayer" controls preload="auto" playsinline webkit-playsinline></audio>
     </footer>
 
-            <script>
-                var data = [
-			                {title: "Legião Urbana - Hoje a noite não tem luar", url: "music/mpb/Legião Urbana - Hoje a noite não tem luar.mp3"},
-			                {title: "Legião Urbana - Mil Pedaços", url: "music/mpb/Legião Urbana - Mil Pedaços.mp3"},
-			                {title: "Legião Urbana - Vento no Litoral", url: "music/mpb/Legião Urbana - Vento no Litoral.mp3"},
-					{title: "Charlie Brown Jr - Me Encontra", url: "music/rock/Charlie Brown Jr - Me Encontra.mp3"},
-					{title: "5 a Seco - Vem e Vai", url: "music/indie/5 a Seco - Vem e Vai.mp3"},
-					{title: "Bola - Verão", url: "music/indie/Bola - Verão.mp3"},
-					{title: "Scalene - Nunca Apague a Luz", url: "music/indie/Scalene - Nunca Apague a Luz.mp3"},
-					{title: "Nando Reis - N", url: "music/mpb/Nando Reis - N.mp3"},
-					{title: "Tribalistas - Velha Infancia", url: "music/mpb/Tribalistas - Velha Infancia.mp3"},
-					{title: "Nando Reis - All Star", url: "music/mpb/Nando Reis - All Star.mp3"},
-					{title: "Nando Reis - Luz dos olhos", url: "music/mpb/Nando Reis - Luz dos olhos.mp3"},
-					{title: "Legião Urbana - Monte Castelo", url: "music/mpb/Legião Urbana - Monte Castelo.mp3"},
-					{title: "Jão - Clarão", url: "music/pop/Jão - Clarão.mp3"},
-					{title: "Jão - Imaturo", url: "music/pop/Jão - Imaturo.mp3"},
-					{title: "Cassia Eller, Nando Reis - Relicário", url: "music/mpb/Cassia Eller, Nando Reis - Relicário.mp3"},
-					{title: "Luiz Lins - A música mais triste do ano", url: "music/indie/Luiz Lins - A música mais triste do ano.mp3"},
-					{title: "Só Parent - Ilha Grande", url: "music/reggae/So Parent - Ilha Grande.mp3"},
-					{title: "Os Nonatos - Astronauta", url: "music/mpb/Os Nonatos - Astronauta.mp3"},
-					{title: "Rita Lee - Doce Vampiro", url: "music/mpb/Rita Lee - Doce Vampiro.mp3"},
-					{title: "Melim - Meu abrigo", url: "music/pop/Melim - Meu abrigo.mp3"},
-					{title: "Tiago Iorc - Hoje lembrei do teu amor", url: "music/pop/Tiago Iorc - Hoje lembrei do teu amor.mp3"},
-					{title: "Ari - A Droga do Amor", url: "music/pop/Ari - A droga do amor.mp3"},
-					{title: "Maneva - Luz que me traz paz", url: "music/pop/Maneva - Luz que me traz paz.mp3"},
-					{title: "1kilo - Deixe-me Ir", url: "music/rap/1kilo - Deixe-me Ir.mp3"},
-					{title: "Lou Garcia - Não Fosse Tão Tarde", url: "music/pop/Lou Garcia - Não Fosse Tão Tarde.mp3"},
-					{title: "Rodrigo Alarcon - Apesar de Querer", url: "music/indie/Rodrigo Alarcon - Apesar de querer.mp3"},
-					{title: "Liniker - Caju", url: "music/pop/liniker - caju.mp3"},
-					{title: "Djavan - Eu Te Devoro", url: "music/mpb/djavan - eu te devoro.mp3"},
-					{title: "Legião Urbana - Será", url: "music/mpb/legiao urbana - sera.mp3"},
-					{title: "Xamã - Seu Rei", url: "music/rap/xama - seu rei.mp3"},
-					{title: "Rael - Envolvidão", url: "music/rap/rael - envolvidao.mp3"},
-					{title: "Matuê, Dada Yute, Rael - Aquarela Luz", url: "music/reggae/matue, dada yute, rael - aquarela luz.mp3"},
-					{title: "Chico Buarque - João e Maria", url: "music/mpb/chico buarque - joao e maria.mp3"},
-					{title: "Tiago Iorc - Tangerina", url: "music/pop/tiago iorc - tangerina.mp3"},
-					{title: "manu bahtidao - daqui pra sempre", url: "music/sertanejo/manu bahtidao - daqui pra sempre.mp3"},
-					{title: "matheus e kauan - a nossa praia", url: "music/sertanejo/matheus e kauan - a nossa praia.mp3"},
-					{title: "gilsons - india", url: "music/mpb/gilsons - india.mp3"},
-                    ];
-
-            </script>
-	    <script src="js/script.js"></script>
+    <script src="js/script.js"></script>
 
 </body>
-
 </html>
-

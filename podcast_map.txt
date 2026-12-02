@@ -84,7 +84,6 @@
 {"title": "Swami Vivekananda - Os 3 Requisitos do Caminho Espiritual", "url": "podcasts/meditation/swami vivekananda - os 3 requisitos do caminho espiritual.mp3"},
 {"title": "Ramana Maharshi - Vá Além da Teoria", "url": "podcasts/meditation/ramana maharshi - va alem da teoria.mp3"},
 {"title": "Wu Hsin - A Compreensão Absoluta", "url": "podcasts/meditation/wu hsin - a compreensao absoluta.mp3"},
-{"title": "Sri Aurobindo - Tenha Fé", "url": "podcasts/meditation/sri aurobindo - tenha fe.mp3"},
 {"title": "Jeff Foster - Viva No Mistério", "url": "podcasts/meditation/jeff foster - viva no misterio.mp3"},
 {"title": "Lie Tzu - Esqueça-se de Você", "url": "podcasts/meditation/lie tzu - esqueça se de voce.mp3"},
 {"title": "Khalil Gibran - Através de Deus", "url": "podcasts/meditation/khalil gibran - atraves de deus.mp3"},

@@ -2,83 +2,43 @@
 <html lang="en">
 
 <head>
-    <title> Orbit Player </title>
-    <link rel="icon" href="img/orbit_ico_blue.png">
-    <link rel="stylesheet" href="css/styles.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Player | Rock Wins</title>
+    <link rel="icon" href="img/orbit_ico_blue.png">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<!-- As faixas desta página vêm de playlists.json + music_map.txt. Não liste músicas aqui. -->
+<body data-playlist="rock-wins">
 
     <header>
-        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player"></a></p>
-
+        <p><a href="start.html"><img src="img/orbit_white.png" width="140" height="50" title="Orbit Player" alt="Orbit Player"></a></p>
         <p>
-            <a href="explore.html"> Explore </a> •
-            <a href="news.html"> Updates </a>
-		</p>
-
+            <a href="explore.html">Explore</a> •
+            <a href="news.html">Updates</a>
+        </p>
     </header>
 
     <main>
-        <article>
-
-            <p align="center">
-                <input type="text" id="search" onkeyup="search()" placeholder="Search music in Rock Wins..." width="300" height="40">
-            </p>
-
-            <ul align="center" id="results"></ul>
-
-            <article>
-
-            </article>
-
-            <aside>
-            </aside>
+        <p class="center">
+            <input type="text" id="search" placeholder="Search music in Rock Wins..." autocomplete="off">
+        </p>
+        <p id="status" class="center" role="status"></p>
+        <ul id="results"></ul>
     </main>
 
     <footer>
-	
-<div class="control-box">
-    <button id="repeatButton">Repeat Off</button>
-    <button id="prevButton" onclick="prevSong()">Prev</button>
-    <button id="skipButton" onclick="skipSong()">Skip</button>
-</div>
-	
-	<p align="center" id="tituloMusica"></p>
-	
-			<p align="center">
-                <audio id="audioPlayer" controls onended="playRandom()">
-                    <source id="audioSource" src="" type="audio/mp3">
-                    Seu navegador não suporta a tag de áudio.
-                </audio>
-            </p>
-
+        <div class="control-box">
+            <button id="repeatButton" aria-pressed="false">Repeat Off</button>
+            <button onclick="prevSong()">Prev</button>
+            <button onclick="skipSong()">Skip</button>
+        </div>
+        <p id="tituloMusica"></p>
+        <audio id="audioPlayer" controls preload="auto" playsinline webkit-playsinline></audio>
     </footer>
 
-            <script>
-                var data = [
-					{title: "30 seconds to mars - From Yesterday", url: "music/rock/30 seconds to mars - From Yesterday.mp3"},
-					{title: "Breaking Benjamin - The Great Divide", url: "music/rock/Breaking Benjamin - The Great Divide.mp3"},
-					{title: "Ghost - Mary on a cross", url: "music/rock/Ghost - Mary on a cross.mp3"},
-					{title: "Charlie Brown Jr - Me Encontra", url: "music/rock/Charlie Brown Jr - Me Encontra.mp3"},
-					{title: "Ricky Omen - Gaspar Noe", url: "music/rock/Ricky Omen - Gaspar Noe.mp3"},
-					{title: "Breaking Benjamin - Failure", url: "music/rock/Breaking Benjamin - Failure.mp3"},
-					{title: "Dave Fenley - Stuck on you", url: "music/rock/Dave Fenley - Stuck on you.mp3"},
-					{title: "Arcade Fire - Wake up", url: "music/rock/Arcade Fire - Wake up.mp3"},
-					{title: "Ben Howard - Black Flies", url: "music/rock/Ben Howard - Black Flies.mp3"},
-					{title: "Linkin Park - What ive done", url: "music/rock/Linkin Park - What ive done.mp3"},
-					{title: "The Mamas And The Papas - San Francisco", url: "music/rock/The Mamas And The Papas - San Francisco.mp3"},
-					{title: "The Outfield - Your Love", url: "music/rock/The Outfield - Your Love.mp3"},
-					{title: "sleep token - caramel", url: "music/rock/sleep token - caramel.mp3"},
-					{title: "pearl Jam - black", url: "music/rock/pearl Jam - black.mp3"},
-					{title: "sleep token - provider", url: "music/rock/sleep token - provider.mp3"},
-					{title: "slipknot - the devil in i", url: "music/rock/slipknot - the devil in i.mp3"}
-                    ];
-		    
-            </script>
-	    <script src="js/script.js"></script>
+    <script src="js/script.js"></script>
 
 </body>
 </html>
