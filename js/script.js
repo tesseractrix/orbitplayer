@@ -191,27 +191,69 @@
     }
 
     // ================= REPRODUÇÃO =================
-    function nextFromQueue() {
-        if (queue.length === 0) {
-            queue = shuffle(tracks.map(function (_, i) { return i; }));
-            // não repete a faixa atual logo na virada da fila
-            if (queue.length > 1 && queue[queue.length - 1] === current) {
-                queue.unshift(queue.pop());
-            }
+    // Dois <audio> em revezamento: enquanto um toca, o outro já baixa a PRÓXIMA faixa.
+    // No fim da música a troca é instantânea, sem esperar rede. Isso importa no celular
+    // com a tela apagada: o Chrome do Android limita a rede e pode congelar a página
+    // assim que ela fica em silêncio, e a faixa seguinte nunca chegava a carregar.
+    // `audio` é sempre o player ativo (o visível); `standby` é o que pré-carrega.
+    var standby = null;
+    var preloadedIndex = -1;
+    var preloadRetryAt = 0;      // após uma falha (ex.: sem sinal), espera antes de tentar de novo
+
+    function createStandby() {
+        standby = audio.cloneNode(false);      // mesmos atributos (controls, playsinline...)
+        standby.removeAttribute("id");
+        standby.removeAttribute("src");
+        standby.hidden = true;
+        standby.preload = "auto";
+        audio.parentNode.insertBefore(standby, audio.nextSibling);
+        [audio, standby].forEach(bindAudioEvents);
+    }
+
+    function refillQueue() {
+        queue = shuffle(tracks.map(function (_, i) { return i; }));
+        // não repete a faixa atual logo na virada da fila
+        if (queue.length > 1 && queue[queue.length - 1] === current) {
+            queue.unshift(queue.pop());
         }
+    }
+
+    function nextFromQueue() {
+        if (queue.length === 0) refillQueue();
         return queue.pop();
     }
 
-    function load(index) {
-        var t = tracks[index];
-        if (!t) return;
-        markPlaying(index);
-        current = index;
+    // qual faixa vem depois da atual, sem consumir a fila
+    function peekNextIndex() {
+        if (historyPos < history.length - 1) return history[historyPos + 1];
+        if (queue.length === 0) refillQueue();
+        return queue[queue.length - 1];
+    }
 
-        audio.src = toSrc(t.url);
-        showTitle(t.title);
+    function clearStandby() {
+        preloadedIndex = -1;
+        if (standby && standby.getAttribute("src")) {
+            standby.removeAttribute("src");
+            standby.load();                      // interrompe o download
+        }
+    }
 
-        var p = audio.play();
+    // Pré-carrega a próxima depois de 10s de música (pular logo no início não gasta dados)
+    // ou quando faltam menos de 45s.
+    function maybePreload() {
+        if (!standby || audio.loop || preloadedIndex !== -1 || tracks.length < 2) return;
+        if (Date.now() < preloadRetryAt) return;
+        var d = audio.duration;
+        if (!(audio.currentTime >= 10 || (isFinite(d) && d - audio.currentTime < 45))) return;
+        var idx = peekNextIndex();
+        if (idx === undefined || idx === current) return;
+        preloadedIndex = idx;
+        standby.src = toSrc(tracks[idx].url);
+        standby.load();
+    }
+
+    function startPlayback(el) {
+        var p = el.play();
         if (p && p.catch) {
             p.catch(function (e) {
                 if (e.name === "NotAllowedError") {
@@ -220,6 +262,37 @@
                     console.warn("[Orbit] Erro ao tocar:", e);
                 }
             });
+        }
+    }
+
+    function load(index) {
+        var t = tracks[index];
+        if (!t) return;
+        markPlaying(index);
+        current = index;
+        showTitle(t.title);
+
+        if (standby && index === preloadedIndex && standby.getAttribute("src")) {
+            // troca de papel: o pré-carregado assume, o antigo vira standby
+            var old = audio;
+            audio = standby;
+            standby = old;
+            audio.volume = old.volume;
+            audio.muted = old.muted;
+            audio.loop = isRepeat;
+            audio.id = "audioPlayer";
+            old.removeAttribute("id");
+            audio.hidden = false;
+            old.hidden = true;
+            preloadedIndex = -1;
+            startPlayback(audio);
+            old.pause();
+            old.removeAttribute("src");
+            old.load();
+        } else {
+            clearStandby();
+            audio.src = toSrc(t.url);
+            startPlayback(audio);
         }
     }
 
@@ -267,6 +340,7 @@
     function setRepeat(on) {
         isRepeat = on;
         audio.loop = on;
+        if (on) clearStandby();   // repetindo, não há "próxima" para baixar
         if (repeatButton) {
             repeatButton.textContent = on ? "Repeat On" : "Repeat Off";
             repeatButton.setAttribute("aria-pressed", on ? "true" : "false");
@@ -277,15 +351,16 @@
     if (repeatButton) {
         repeatButton.addEventListener("click", function () { setRepeat(!isRepeat); });
     }
-    setRepeat(isRepeat);
 
     // ================= TÍTULO / MEDIA SESSION =================
+    var hasMediaSession = "mediaSession" in navigator;
+
     function showTitle(title) {
         var parts = splitTitle(title);
         if (titleEl) titleEl.textContent = title;
         document.title = "Orbit Player - " + parts.song;
 
-        if ("mediaSession" in navigator && window.MediaMetadata) {
+        if (hasMediaSession && window.MediaMetadata) {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: parts.song,
                 artist: parts.artist,
@@ -295,12 +370,44 @@
         }
     }
 
-    if ("mediaSession" in navigator) {
+    // barra de progresso na notificação / tela de bloqueio
+    function updatePositionState() {
+        if (!hasMediaSession || !navigator.mediaSession.setPositionState) return;
+        var d = audio.duration;
+        if (!isFinite(d) || d <= 0) return;
+        try {
+            navigator.mediaSession.setPositionState({
+                duration: d,
+                playbackRate: audio.playbackRate || 1,
+                position: Math.min(audio.currentTime, d)
+            });
+        } catch (e) {}
+    }
+
+    function resume() {
+        if (audio.ended || !audio.getAttribute("src")) next();
+        else audio.play().catch(function () {});
+    }
+
+    if (hasMediaSession) {
         var handlers = {
             nexttrack: next,
             previoustrack: prev,
-            play: function () { audio.play().catch(function () {}); },
-            pause: function () { audio.pause(); }
+            play: resume,
+            pause: function () { audio.pause(); },
+            seekto: function (d) {
+                if (d.fastSeek && "fastSeek" in audio) audio.fastSeek(d.seekTime);
+                else audio.currentTime = d.seekTime;
+                updatePositionState();
+            },
+            seekbackward: function (d) {
+                audio.currentTime = Math.max(audio.currentTime - (d.seekOffset || 10), 0);
+                updatePositionState();
+            },
+            seekforward: function (d) {
+                audio.currentTime = Math.min(audio.currentTime + (d.seekOffset || 10), audio.duration || Infinity);
+                updatePositionState();
+            }
         };
         Object.keys(handlers).forEach(function (action) {
             try { navigator.mediaSession.setActionHandler(action, handlers[action]); } catch (e) {}
@@ -308,26 +415,66 @@
     }
 
     // ================= EVENTOS DO ÁUDIO =================
-    audio.addEventListener("ended", function () {
-        if (!audio.loop) next();   // com repeat ligado este evento nem chega aqui
-    });
+    // Os dois elementos recebem os mesmos ouvintes; só o ativo (`audio`) é tratado,
+    // exceto erro no standby (pré-carregamento que falhou).
+    function bindAudioEvents(el) {
+        el.addEventListener("ended", function () {
+            if (el === audio && !audio.loop) next();   // com repeat ligado este evento nem chega aqui
+        });
 
-    audio.addEventListener("playing", function () {
-        errorCount = 0;
-        setStatus("");
-    });
+        el.addEventListener("timeupdate", function () {
+            if (el === audio) maybePreload();
+        });
 
-    audio.addEventListener("error", function () {
-        if (!audio.getAttribute("src")) return;
-        errorCount++;
-        var t = tracks[current];
-        console.warn("[Orbit] Não abriu:", t && t.url);
-        if (errorCount >= MAX_CONSECUTIVE_ERRORS) {
-            setStatus("Vários arquivos seguidos não abriram. Confira os caminhos no music_map.");
-            return;
-        }
-        setStatus("Não consegui abrir \"" + (t ? t.title : "") + "\". Pulando...");
-        setTimeout(next, 1200);
+        el.addEventListener("playing", function () {
+            if (el !== audio) return;
+            errorCount = 0;
+            setStatus("");
+            if (hasMediaSession) navigator.mediaSession.playbackState = "playing";
+            updatePositionState();
+        });
+
+        el.addEventListener("pause", function () {
+            if (el === audio && hasMediaSession && !audio.ended) {
+                navigator.mediaSession.playbackState = "paused";
+            }
+        });
+
+        el.addEventListener("loadedmetadata", function () {
+            if (el === audio) updatePositionState();
+        });
+
+        el.addEventListener("seeked", function () {
+            if (el === audio) updatePositionState();
+        });
+
+        el.addEventListener("error", function () {
+            if (!el.getAttribute("src")) return;
+            if (el !== audio) {
+                // a próxima não pré-carregou: será carregada normalmente na hora (e pulada se falhar)
+                console.warn("[Orbit] Pré-carregamento falhou:", el.getAttribute("src"));
+                preloadedIndex = -1;
+                preloadRetryAt = Date.now() + 8000;
+                el.removeAttribute("src");
+                return;
+            }
+            errorCount++;
+            var t = tracks[current];
+            console.warn("[Orbit] Não abriu:", t && t.url);
+            if (errorCount >= MAX_CONSECUTIVE_ERRORS) {
+                setStatus("Vários arquivos seguidos não abriram. Confira os caminhos no music_map.");
+                return;
+            }
+            setStatus("Não consegui abrir \"" + (t ? t.title : "") + "\". Pulando...");
+            // com a tela apagada os timers do navegador ficam lentos ou parados: pula na hora
+            if (document.hidden) next();
+            else setTimeout(next, 1200);
+        });
+    }
+
+    // Se a página voltar a ficar visível e a música tiver terminado sem avançar, retoma
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && started && audio.ended && !audio.loop) next();
     });
 
     // ================= INICIALIZAÇÃO =================
@@ -339,6 +486,8 @@
 
     function init() {
         if (!ul || !audio) return;
+        createStandby();
+        setRepeat(isRepeat);
         setStatus("Carregando...");
 
         var defPromise = cfg.playlistId
