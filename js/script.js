@@ -191,24 +191,17 @@
     }
 
     // ================= REPRODUÇÃO =================
-    // Dois <audio> em revezamento: enquanto um toca, o outro já baixa a PRÓXIMA faixa.
-    // No fim da música a troca é instantânea, sem esperar rede. Isso importa no celular
-    // com a tela apagada: o Chrome do Android limita a rede e pode congelar a página
-    // assim que ela fica em silêncio, e a faixa seguinte nunca chegava a carregar.
-    // `audio` é sempre o player ativo (o visível); `standby` é o que pré-carrega.
-    var standby = null;
-    var preloadedIndex = -1;
-    var preloadRetryAt = 0;      // após uma falha (ex.: sem sinal), espera antes de tentar de novo
-
-    function createStandby() {
-        standby = audio.cloneNode(false);      // mesmos atributos (controls, playsinline...)
-        standby.removeAttribute("id");
-        standby.removeAttribute("src");
-        standby.hidden = true;
-        standby.preload = "auto";
-        audio.parentNode.insertBefore(standby, audio.nextSibling);
-        [audio, standby].forEach(bindAudioEvents);
-    }
+    // UM ÚNICO <audio> o tempo todo. No Android, a notificação da tela bloqueada
+    // (media session) pertence ao player que o usuário tocou; trocar de elemento com
+    // a tela apagada faz o Chrome cortar o novo player em poucos segundos.
+    //
+    // Para a troca de faixa não depender de rede com a tela apagada, a PRÓXIMA faixa
+    // é baixada inteira para a memória (Blob) enquanto a atual toca. No fim, o mesmo
+    // <audio> só troca o src para esse Blob: começa na hora, sem esperar a internet.
+    var PREFETCH_MAX_BYTES = 120 * 1024 * 1024;   // acima disso (podcast enorme) usa a rede direto
+    var prefetch = { index: -1, controller: null, blobUrl: null };
+    var prefetchRetryAt = 0;       // após uma falha (ex.: sem sinal), espera antes de tentar de novo
+    var currentBlobUrl = null;     // Blob da faixa tocando agora (liberado na troca)
 
     function refillQueue() {
         queue = shuffle(tracks.map(function (_, i) { return i; }));
@@ -230,30 +223,68 @@
         return queue[queue.length - 1];
     }
 
-    function clearStandby() {
-        preloadedIndex = -1;
-        if (standby && standby.getAttribute("src")) {
-            standby.removeAttribute("src");
-            standby.load();                      // interrompe o download
-        }
+    function cancelPrefetch() {
+        if (prefetch.controller) prefetch.controller.abort();
+        if (prefetch.blobUrl) URL.revokeObjectURL(prefetch.blobUrl);
+        prefetch = { index: -1, controller: null, blobUrl: null };
     }
 
-    // Pré-carrega a próxima depois de 10s de música (pular logo no início não gasta dados)
-    // ou quando faltam menos de 45s.
-    function maybePreload() {
-        if (!standby || audio.loop || preloadedIndex !== -1 || tracks.length < 2) return;
-        if (Date.now() < preloadRetryAt) return;
-        var d = audio.duration;
-        if (!(audio.currentTime >= 10 || (isFinite(d) && d - audio.currentTime < 45))) return;
+    // Quando baixar a próxima:
+    //  - música (até 10 min): depois de 10s tocando (pular no começo não gasta dados)
+    //  - faixa longa (podcast): nos últimos 5 min, para não segurar memória por meia hora
+    function maybePrefetch() {
+        if (audio.loop || prefetch.index !== -1 || tracks.length < 2) return;
+        if (Date.now() < prefetchRetryAt) return;
+        var d = audio.duration, t = audio.currentTime;
+        if (!isFinite(d) || t < 10) return;
+        if (d > 600 && d - t > 300) return;
         var idx = peekNextIndex();
         if (idx === undefined || idx === current) return;
-        preloadedIndex = idx;
-        standby.src = toSrc(tracks[idx].url);
-        standby.load();
+        startPrefetch(idx);
     }
 
-    function startPlayback(el) {
-        var p = el.play();
+    function startPrefetch(idx) {
+        var ctrl = new AbortController();
+        prefetch = { index: idx, controller: ctrl, blobUrl: null };
+        var mine = prefetch;
+
+        fetch(toSrc(tracks[idx].url), { signal: ctrl.signal })
+            .then(function (r) {
+                if (!r.ok) {
+                    var err = new Error("HTTP " + r.status);
+                    err.missing = r.status === 404 || r.status === 410;
+                    throw err;
+                }
+                var len = Number(r.headers.get("content-length")) || 0;
+                if (len > PREFETCH_MAX_BYTES) {
+                    ctrl.abort();
+                    mine.controller = null;    // fica marcado; na hora toca pela rede
+                    return null;
+                }
+                return r.blob();
+            })
+            .then(function (blob) {
+                if (!blob || prefetch !== mine) return;
+                mine.blobUrl = URL.createObjectURL(blob);
+                mine.controller = null;
+            })
+            .catch(function (e) {
+                if (e.name === "AbortError" || prefetch !== mine) return;
+                console.warn("[Orbit] Pré-carregamento falhou:", tracks[idx].url, e.message);
+                prefetch = { index: -1, controller: null, blobUrl: null };
+                if (e.missing && queue[queue.length - 1] === idx) {
+                    // arquivo não existe: tira da fila agora e já pré-carrega a seguinte,
+                    // em vez de descobrir o erro na hora da troca (com a tela apagada)
+                    queue.pop();
+                    prefetchRetryAt = 0;
+                } else {
+                    prefetchRetryAt = Date.now() + 8000;   // sem sinal etc.: tenta de novo depois
+                }
+            });
+    }
+
+    function startPlayback() {
+        var p = audio.play();
         if (p && p.catch) {
             p.catch(function (e) {
                 if (e.name === "NotAllowedError") {
@@ -272,28 +303,23 @@
         current = index;
         showTitle(t.title);
 
-        if (standby && index === preloadedIndex && standby.getAttribute("src")) {
-            // troca de papel: o pré-carregado assume, o antigo vira standby
-            var old = audio;
-            audio = standby;
-            standby = old;
-            audio.volume = old.volume;
-            audio.muted = old.muted;
-            audio.loop = isRepeat;
-            audio.id = "audioPlayer";
-            old.removeAttribute("id");
-            audio.hidden = false;
-            old.hidden = true;
-            preloadedIndex = -1;
-            startPlayback(audio);
-            old.pause();
-            old.removeAttribute("src");
-            old.load();
+        var src;
+        if (prefetch.index === index && prefetch.blobUrl) {
+            src = prefetch.blobUrl;
+            prefetch.blobUrl = null;            // agora pertence à faixa atual
         } else {
-            clearStandby();
-            audio.src = toSrc(t.url);
-            startPlayback(audio);
+            src = toSrc(t.url);
         }
+        cancelPrefetch();
+        prefetchRetryAt = 0;
+
+        var oldBlob = currentBlobUrl;
+        currentBlobUrl = src.indexOf("blob:") === 0 ? src : null;
+
+        audio.src = src;
+        startPlayback();
+        if (hasMediaSession) navigator.mediaSession.playbackState = "playing";
+        if (oldBlob) URL.revokeObjectURL(oldBlob);   // libera a memória da faixa anterior
     }
 
     // fromUser = clique na lista: entra no histórico e sai da fila
@@ -340,7 +366,7 @@
     function setRepeat(on) {
         isRepeat = on;
         audio.loop = on;
-        if (on) clearStandby();   // repetindo, não há "próxima" para baixar
+        if (on) cancelPrefetch();   // repetindo, não há "próxima" para baixar
         if (repeatButton) {
             repeatButton.textContent = on ? "Repeat On" : "Repeat Off";
             repeatButton.setAttribute("aria-pressed", on ? "true" : "false");
@@ -415,62 +441,40 @@
     }
 
     // ================= EVENTOS DO ÁUDIO =================
-    // Os dois elementos recebem os mesmos ouvintes; só o ativo (`audio`) é tratado,
-    // exceto erro no standby (pré-carregamento que falhou).
-    function bindAudioEvents(el) {
-        el.addEventListener("ended", function () {
-            if (el === audio && !audio.loop) next();   // com repeat ligado este evento nem chega aqui
-        });
+    audio.addEventListener("ended", function () {
+        if (!audio.loop) next();   // troca o src no mesmo instante, no mesmo elemento
+    });
 
-        el.addEventListener("timeupdate", function () {
-            if (el === audio) maybePreload();
-        });
+    audio.addEventListener("timeupdate", maybePrefetch);
 
-        el.addEventListener("playing", function () {
-            if (el !== audio) return;
-            errorCount = 0;
-            setStatus("");
-            if (hasMediaSession) navigator.mediaSession.playbackState = "playing";
-            updatePositionState();
-        });
+    audio.addEventListener("playing", function () {
+        errorCount = 0;
+        setStatus("");
+        if (hasMediaSession) navigator.mediaSession.playbackState = "playing";
+        updatePositionState();
+    });
 
-        el.addEventListener("pause", function () {
-            if (el === audio && hasMediaSession && !audio.ended) {
-                navigator.mediaSession.playbackState = "paused";
-            }
-        });
+    audio.addEventListener("pause", function () {
+        if (hasMediaSession && !audio.ended) navigator.mediaSession.playbackState = "paused";
+    });
 
-        el.addEventListener("loadedmetadata", function () {
-            if (el === audio) updatePositionState();
-        });
+    audio.addEventListener("loadedmetadata", updatePositionState);
+    audio.addEventListener("seeked", updatePositionState);
 
-        el.addEventListener("seeked", function () {
-            if (el === audio) updatePositionState();
-        });
-
-        el.addEventListener("error", function () {
-            if (!el.getAttribute("src")) return;
-            if (el !== audio) {
-                // a próxima não pré-carregou: será carregada normalmente na hora (e pulada se falhar)
-                console.warn("[Orbit] Pré-carregamento falhou:", el.getAttribute("src"));
-                preloadedIndex = -1;
-                preloadRetryAt = Date.now() + 8000;
-                el.removeAttribute("src");
-                return;
-            }
-            errorCount++;
-            var t = tracks[current];
-            console.warn("[Orbit] Não abriu:", t && t.url);
-            if (errorCount >= MAX_CONSECUTIVE_ERRORS) {
-                setStatus("Vários arquivos seguidos não abriram. Confira os caminhos no music_map.");
-                return;
-            }
-            setStatus("Não consegui abrir \"" + (t ? t.title : "") + "\". Pulando...");
-            // com a tela apagada os timers do navegador ficam lentos ou parados: pula na hora
-            if (document.hidden) next();
-            else setTimeout(next, 1200);
-        });
-    }
+    audio.addEventListener("error", function () {
+        if (!audio.getAttribute("src")) return;
+        errorCount++;
+        var t = tracks[current];
+        console.warn("[Orbit] Não abriu:", t && t.url);
+        if (errorCount >= MAX_CONSECUTIVE_ERRORS) {
+            setStatus("Vários arquivos seguidos não abriram. Confira os caminhos no music_map.");
+            return;
+        }
+        setStatus("Não consegui abrir \"" + (t ? t.title : "") + "\". Pulando...");
+        // com a tela apagada os timers do navegador ficam lentos ou parados: pula na hora
+        if (document.hidden) next();
+        else setTimeout(next, 1200);
+    });
 
     // Se a página voltar a ficar visível e a música tiver terminado sem avançar, retoma
     document.addEventListener("visibilitychange", function () {
@@ -486,7 +490,6 @@
 
     function init() {
         if (!ul || !audio) return;
-        createStandby();
         setRepeat(isRepeat);
         setStatus("Carregando...");
 
@@ -534,7 +537,16 @@
         start: function () { cfg.autostart = true; begin(); },
         next: next,
         prev: prev,
-        setRepeat: setRepeat
+        setRepeat: setRepeat,
+        // diagnóstico (console do navegador): OrbitPlayer.state()
+        state: function () {
+            return {
+                tocando: tracks[current] && tracks[current].title,
+                src: audio.currentSrc,
+                proxima: prefetch.index !== -1 && tracks[prefetch.index] ? tracks[prefetch.index].title : null,
+                proximaEmMemoria: !!prefetch.blobUrl
+            };
+        }
     };
 
     document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
