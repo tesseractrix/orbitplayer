@@ -55,7 +55,7 @@
 {"title": "Axel Johansson - I Found You", "url": "music/electro/Axel Johansson - I found you.mp3"},
 {"title": "Baco Exu do Blues - 20 Ligações", "url": "music/rap/baco exu do blues - 20 ligacoes.mp3"},
 {"title": "Baco Exu do Blues - Cigana", "url": "music/rap/baco exu do blues - cigana.mp3"},
-{"title": "Baco Exu do Blues - Me Desculpa Jay Z", "url": "music/rap/Baco Exu do Blues - Me desculpa Jay Z.mp3"},
+{"title": "Baco Exu do Blues - Me Desculpa Jay Z", "url": "music/rap/baco exu do blues - me desculpa jay z.mp3"},
 {"title": "Baco Exu do Blues - Samba in Paris (ft. Glória Groove)", "url": "music/rap/baco exu do blues - samba in paris (ft. gloria groove).mp3"},
 {"title": "Baco Exu do Blues - Te Amo Disgraça", "url": "music/rap/Baco Exu do Blues - Te amo disgraca.mp3"},
 {"title": "bad bunny - dos mil 16", "url": "music/latin/bad bunny - dos mil 16.mp3"},
@@ -690,5 +690,6 @@
 {"title": "Zion y Lennox - Otra Vez (ft. J Balvin)", "url": "music/latin/zion y lennox - otra vez (ft. j balvin).mp3"},
 {"title": "Zion y Lennox - Pierdo la cabeza", "url": "music/latin/Zion y Lennox - Pierdo la cabeza.mp3"},
 {"title": "Zion y Lennox - Que Bien Se Siente", "url": "music/latin/zion y lennox - que bien se siente.mp3"},
-{"title": "zo - super saiyan", "url": "music/rap/zo - super saiyan.mp3"}
+{"title": "zo - super saiyan", "url": "music/rap/zo - super saiyan.mp3"},
+{"title": "nego gallo - dois cofres uma porta", "url": "music/rap/nego gallo - dois cofres uma porta.mp3"}
 ]
