@@ -691,5 +691,7 @@
 {"title": "Zion y Lennox - Pierdo la cabeza", "url": "music/latin/Zion y Lennox - Pierdo la cabeza.mp3"},
 {"title": "Zion y Lennox - Que Bien Se Siente", "url": "music/latin/zion y lennox - que bien se siente.mp3"},
 {"title": "zo - super saiyan", "url": "music/rap/zo - super saiyan.mp3"},
-{"title": "nego gallo - dois cofres uma porta", "url": "music/rap/nego gallo - dois cofres uma porta.mp3"}
+{"title": "nego gallo - dois cofres uma porta", "url": "music/rap/nego gallo - dois cofres uma porta.mp3"},
+{"title": "ed sheeran - i see fire (kygo remix)", "url": "music/electro/ed sheeran - i see fire (kygo remix).mp3"},
+{"title": "u2 - ill be with you again", "url": "music/rock/u2 - Ill be with you again.mp3"}
 ]
