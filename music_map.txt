@@ -693,5 +693,9 @@
 {"title": "zo - super saiyan", "url": "music/rap/zo - super saiyan.mp3"},
 {"title": "nego gallo - dois cofres uma porta", "url": "music/rap/nego gallo - dois cofres uma porta.mp3"},
 {"title": "ed sheeran - i see fire (kygo remix)", "url": "music/electro/ed sheeran - i see fire (kygo remix).mp3"},
-{"title": "u2 - ill be with you again", "url": "music/rock/u2 - Ill be with you again.mp3"}
+{"title": "u2 - ill be with you again", "url": "music/rock/u2 - Ill be with you again.mp3"},
+{"title": "xama - toca no morro e na pista", "url": "music/rap/xama - toca no morro e na pista.mp3"},
+{"title": "orochi, filipe ret - van cleef", "url": "music/rap/orochi, filipe ret - van cleef.mp3"},
+{"title": "east duo - chubina", "url": "music/ambient/east duo - chubina.mp3"},
+{"title": "bryan adams - heaven", "url": "music/rock/bryan adams - heaven.mp3"}
 ]
