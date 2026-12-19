@@ -698,5 +698,6 @@
 {"title": "orochi, filipe ret - van cleef", "url": "music/rap/orochi, filipe ret - van cleef.mp3"},
 {"title": "east duo - chubina", "url": "music/ambient/east duo - chubina.mp3"},
 {"title": "bryan adams - heaven", "url": "music/rock/bryan adams - heaven.mp3"},
-{"title": "yung buda - holygang", "url": "music/rap/yung buda - holygang.mp3"}
+{"title": "yung buda - holygang", "url": "music/rap/yung buda - holygang.mp3"},
+{"title": "randyman – wishing on stars", "url": "music/rap/randyman – wishing on stars.mp3"}
 ]
